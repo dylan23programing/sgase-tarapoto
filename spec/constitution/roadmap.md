@@ -5,14 +5,14 @@ El objetivo del sistema de la **EESPP Tarapoto** es registrar y calcular las cal
 ## Hecho ✅
 
 1. **[001 · Configuración inicial](../features/001-configuracion-inicial/)** — Preparó la aplicación Laravel, el panel Filament y las herramientas de desarrollo en WSL 2. La conexión, las migraciones y las pruebas se validaron con PostgreSQL 16.15 en `sga_tarapoto` y `sga_tarapoto_test`.
+2. **[002 · Acceso y usuarios](../features/002-acceso-y-usuarios/)** — Habilitó el ingreso con nombre de usuario y contraseña, la gestión de cuentas con roles fijos, el bloqueo por intentos fallidos y el restablecimiento mediante contraseñas temporales con cambio obligatorio.
 
 ## Siguiente 🔜
 
-2. **[002 · Acceso y usuarios](../features/002-acceso-y-usuarios/)** — Habilitar el ingreso con nombre de usuario y contraseña, la gestión de cuentas con roles fijos y el restablecimiento mediante contraseñas temporales.
+3. **[003 · Estructura académica básica](../features/003-estructura-academica-basica/)** — Organizar programas de estudio, planes curriculares, cursos con sus ciclos y créditos, y periodos académicos.
 
 ## Backlog / ideas 💡
 
-- **[003 · Estructura académica básica](../features/003-estructura-academica-basica/)** — Organizar programas de estudio, planes curriculares, cursos con sus ciclos y créditos, y periodos académicos.
 - **[004 · Docentes, estudiantes y secciones](../features/004-docentes-estudiantes-y-secciones/)** — Registrar docentes y estudiantes, vincular el padrón a cada sección y asignar al docente responsable de cada curso que se dicta en esa sección durante el periodo académico.
 - **[005 · Competencias y criterios de evaluación](../features/005-competencias-y-criterios-de-evaluacion/)** — Configurar de una a tres competencias por curso y los criterios que se evaluarán en cada una.
 - **[006 · Registro y cálculo de calificaciones](../features/006-registro-y-calculo-de-calificaciones/)** — Permitir que los docentes registren PI, I, P, L o D por criterio en sus cursos asignados y calcular los resultados por competencia y curso, identificando las notas pendientes.

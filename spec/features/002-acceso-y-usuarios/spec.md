@@ -1,6 +1,6 @@
 # 002 · Acceso y usuarios
 
-**Estado:** propuesta
+**Estado:** implementada ✅ — validada con PostgreSQL 16.15
 
 ## Qué hace
 
@@ -26,25 +26,25 @@ Cada persona necesita acceder con su propia cuenta y realizar las acciones que l
 
 ## Criterios de aceptación
 
-- [ ] Una cuenta activa puede iniciar sesión con su `username` y contraseña válidos. Las credenciales incorrectas muestran un mensaje genérico.
-- [ ] El alta, el ingreso y la recuperación de acceso no solicitan ni usan correo electrónico.
-- [ ] Tras cinco intentos fallidos, el sistema rechaza nuevos intentos durante un minuto y vuelve a permitirlos al finalizar ese plazo.
-- [ ] Las variantes en mayúsculas y minúsculas del mismo `username` comparten el mismo contador de intentos.
-- [ ] Al cerrar sesión o superar los 60 minutos de inactividad, el usuario debe volver a autenticarse para acceder a una página privada.
-- [ ] El Secretario Académico y el Docente reciben una denegación al intentar administrar cuentas, incluso mediante una URL directa.
-- [ ] Al crear o editar una cuenta, el sistema valida los datos obligatorios, el formato y la unicidad del DNI y del `username`. Un DNI válido que comienza con cero conserva ese dígito.
-- [ ] Un `username` ingresado con mayúsculas se guarda en minúsculas. El sistema rechaza otro que solo difiera en el uso de mayúsculas.
-- [ ] El Administrador puede consultar el listado paginado, buscar por DNI, nombres, apellidos o `username`, y filtrar por rol y estado.
-- [ ] Al desactivar una cuenta, su registro permanece disponible para consulta administrativa y sus sesiones abiertas pierden acceso.
-- [ ] Un Administrador recibe una denegación al intentar desactivar su propia cuenta o cambiar su propio rol, aunque haya otros Administradores activos.
-- [ ] El sistema rechaza las operaciones que dejarían el sistema sin Administradores activos, incluso si se solicitan al mismo tiempo.
-- [ ] Al crear una cuenta o restablecer su contraseña, la temporal se muestra una sola vez. Hasta que el usuario la cambie, el sistema lo dirige a la pantalla de cambio obligatorio, incluso al abrir una URL privada directamente.
-- [ ] El cambio voluntario exige la contraseña actual y una nueva de al menos 12 caracteres. Si el usuario tiene dos sesiones, solo la sesión desde la que hizo el cambio conserva acceso.
-- [ ] Tras un restablecimiento administrativo, todas las sesiones anteriores quedan invalidadas.
-- [ ] Después de crear o editar una cuenta, se puede verificar quién realizó la acción y cuándo.
-- [ ] Las operaciones de terminal registran el usuario del sistema operativo en el log de auditoría.
-- [ ] El personal técnico puede crear al primer Administrador y recuperar el acceso desde la terminal. La cuenta puede iniciar sesión después de establecer su nueva contraseña.
-- [ ] Las pantallas de acceso, perfil y administración de cuentas se pueden usar en escritorio y móvil y presentan mensajes en español.
+- [x] Una cuenta activa puede iniciar sesión con su `username` y contraseña válidos. Las credenciales incorrectas muestran un mensaje genérico.
+- [x] El alta, el ingreso y la recuperación de acceso no solicitan ni usan correo electrónico.
+- [x] Tras cinco intentos fallidos, el sistema rechaza nuevos intentos durante un minuto y vuelve a permitirlos al finalizar ese plazo.
+- [x] Las variantes en mayúsculas y minúsculas del mismo `username` comparten el mismo contador de intentos.
+- [x] Al cerrar sesión o superar los 60 minutos de inactividad, el usuario debe volver a autenticarse para acceder a una página privada.
+- [x] El Secretario Académico y el Docente reciben una denegación al intentar administrar cuentas, incluso mediante una URL directa.
+- [x] Al crear o editar una cuenta, el sistema valida los datos obligatorios, el formato y la unicidad del DNI y del `username`. Un DNI válido que comienza con cero conserva ese dígito.
+- [x] Un `username` ingresado con mayúsculas se guarda en minúsculas. El sistema rechaza otro que solo difiera en el uso de mayúsculas.
+- [x] El Administrador puede consultar el listado paginado, buscar por DNI, nombres, apellidos o `username`, y filtrar por rol y estado.
+- [x] Al desactivar una cuenta, su registro permanece disponible para consulta administrativa y sus sesiones abiertas pierden acceso.
+- [x] Un Administrador recibe una denegación al intentar desactivar su propia cuenta o cambiar su propio rol, aunque haya otros Administradores activos.
+- [x] El sistema rechaza las operaciones que dejarían el sistema sin Administradores activos, incluso si se solicitan al mismo tiempo.
+- [x] Al crear una cuenta o restablecer su contraseña, la temporal se muestra una sola vez. Hasta que el usuario la cambie, el sistema lo dirige a la pantalla de cambio obligatorio, incluso al abrir una URL privada directamente.
+- [x] El cambio voluntario exige la contraseña actual y una nueva de al menos 12 caracteres. Si el usuario tiene dos sesiones, solo la sesión desde la que hizo el cambio conserva acceso.
+- [x] Tras un restablecimiento administrativo, todas las sesiones anteriores quedan invalidadas.
+- [x] Después de crear o editar una cuenta, se puede verificar quién realizó la acción y cuándo.
+- [x] Las operaciones de terminal registran el usuario del sistema operativo en el log de auditoría.
+- [x] El personal técnico puede crear al primer Administrador y recuperar el acceso desde la terminal. La cuenta puede iniciar sesión después de establecer su nueva contraseña.
+- [x] Las pantallas de acceso, perfil y administración de cuentas se pueden usar en escritorio y móvil y presentan mensajes en español.
 
 ## Fuera de alcance
 

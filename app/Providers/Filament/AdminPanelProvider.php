@@ -2,6 +2,10 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\EditProfile;
+use App\Filament\Pages\Auth\Login;
+use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsurePasswordChangeIsCompleted;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -29,7 +33,10 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->brandName('SGA Tarapoto')
             ->viteTheme('resources/css/filament/admin/theme.css')
-            ->login()
+            ->login(Login::class)
+            ->profile(EditProfile::class)
+            ->passwordReset(null)
+            ->registration(null)
             ->colors([
                 'primary' => Color::Blue,
             ])
@@ -47,6 +54,7 @@ class AdminPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                EnsureAccountIsActive::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
@@ -54,8 +62,12 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->persistentMiddleware([
+                EnsureAccountIsActive::class,
+            ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+                EnsurePasswordChangeIsCompleted::class,
+            ], isPersistent: true);
     }
 }
