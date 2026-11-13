@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\PlanCurriculars\RelationManagers;
 
 use App\Enums\Ciclo;
+use App\Models\Curso;
 use App\Rules\UnicoSinDistinguirMayusculas;
+use Closure;
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -46,6 +48,20 @@ class CursosRelationManager extends RelationManager
                     ->options(Ciclo::opciones())
                     ->required()
                     ->native(false)
+                    ->rule(function (Select $component): Closure {
+                        return function (string $attribute, mixed $value, Closure $fail) use ($component): void {
+                            $curso = $component->getRecord();
+
+                            if (
+                                $curso instanceof Curso
+                                && $curso->exists
+                                && (int) $curso->ciclo !== (int) $value
+                                && $curso->cursosProgramados()->exists()
+                            ) {
+                                $fail('No se puede cambiar el ciclo de un curso que ya está programado en una sección.');
+                            }
+                        };
+                    })
                     ->validationMessages([
                         'required' => 'El ciclo es obligatorio.',
                     ]),

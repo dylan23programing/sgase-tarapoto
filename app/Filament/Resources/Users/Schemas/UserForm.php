@@ -72,7 +72,11 @@ class UserForm
                             ->options(Rol::opciones())
                             ->required()
                             ->native(false)
-                            ->disabled(fn (?User $record): bool => $record?->is(auth()->user()) ?? false),
+                            ->disabled(fn (?User $record): bool => ($record?->is(auth()->user()) ?? false)
+                                || ($record?->docente()->exists() ?? false))
+                            ->helperText(fn (?User $record): ?string => ($record?->docente()->exists() ?? false)
+                                ? 'El rol de una cuenta con perfil docente no se puede cambiar.'
+                                : null),
                         Toggle::make('is_active')
                             ->label('Cuenta activa')
                             ->default(true)

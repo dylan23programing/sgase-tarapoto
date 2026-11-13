@@ -84,6 +84,16 @@ class UsuarioService
 
             $this->protegerUltimoAdministrador($usuario, $rolNuevo, $activoNuevo);
 
+            if (
+                array_key_exists('role', $datos)
+                && $datos['role'] !== $rolActual
+                && $usuario->docente()->exists()
+            ) {
+                throw ValidationException::withMessages([
+                    'role' => 'No puede cambiar el rol de una cuenta que tiene un perfil docente.',
+                ]);
+            }
+
             $usuario->fill(Arr::except($datos, ['role']));
             $usuario->updated_by_id = $autor?->getKey();
 

@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\PlanCurriculars\Schemas;
 
+use App\Models\PlanCurricular;
 use App\Rules\UnicoSinDistinguirMayusculas;
+use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -25,6 +27,20 @@ class PlanCurricularForm
                             ->searchable()
                             ->preload()
                             ->native(false)
+                            ->rule(function (Select $component): Closure {
+                                return function (string $attribute, mixed $value, Closure $fail) use ($component): void {
+                                    $plan = $component->getRecord();
+
+                                    if (
+                                        $plan instanceof PlanCurricular
+                                        && $plan->exists
+                                        && (int) $plan->programa_estudio_id !== (int) $value
+                                        && $plan->secciones()->exists()
+                                    ) {
+                                        $fail('No se puede cambiar el programa de un plan que ya tiene secciones.');
+                                    }
+                                };
+                            })
                             ->validationMessages([
                                 'required' => 'El programa de estudio es obligatorio.',
                             ]),
