@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -67,6 +68,24 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function esAdministrador(): bool
     {
         return $this->hasRole(Rol::AdministradorDelSistema->value);
+    }
+
+    public function esSecretarioAcademico(): bool
+    {
+        return $this->hasRole(Rol::SecretarioAcademico->value);
+    }
+
+    public function esDocente(): bool
+    {
+        return $this->hasRole(Rol::Docente->value);
+    }
+
+    /**
+     * @return HasOne<Docente, $this>
+     */
+    public function docente(): HasOne
+    {
+        return $this->hasOne(Docente::class);
     }
 
     /**

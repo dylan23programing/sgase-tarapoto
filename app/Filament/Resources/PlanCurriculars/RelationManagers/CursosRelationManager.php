@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Filament\Resources\PlanCurriculars\RelationManagers;
+
+use App\Enums\Ciclo;
+use App\Rules\UnicoSinDistinguirMayusculas;
+use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+
+class CursosRelationManager extends RelationManager
+{
+    protected static string $relationship = 'cursos';
+
+    protected static ?string $title = 'Cursos del plan';
+
+    public function form(Schema $schema): Schema
+    {
+        $planId = $this->getOwnerRecord()->getKey();
+
+        return $schema
+            ->components([
+                TextInput::make('nombre')
+                    ->label('Nombre del curso')
+                    ->required()
+                    ->maxLength(150)
+                    ->rule(fn (TextInput $component): UnicoSinDistinguirMayusculas => new UnicoSinDistinguirMayusculas(
+                        table: 'cursos',
+                        conditions: ['plan_curricular_id' => $planId],
+                        ignore: $component->getRecord() instanceof Model ? $component->getRecord() : null,
+                        message: 'El nombre del curso ya está registrado en este plan.',
+                    ))
+                    ->validationMessages([
+                        'required' => 'El nombre del curso es obligatorio.',
+                        'max' => 'El nombre del curso no debe superar los 150 caracteres.',
+                    ]),
+                Select::make('ciclo')
+                    ->label('Ciclo')
+                    ->options(Ciclo::opciones())
+                    ->required()
+                    ->native(false)
+                    ->validationMessages([
+                        'required' => 'El ciclo es obligatorio.',
+                    ]),
+                TextInput::make('creditos')
+                    ->label('Créditos')
+                    ->required()
+                    ->numeric()
+                    ->integer()
+                    ->minValue(1)
+                    ->maxValue(30)
+                    ->validationMessages([
+                        'required' => 'Los créditos son obligatorios.',
+                        'integer' => 'Los créditos deben ser un número entero.',
+                        'min' => 'Los créditos deben ser al menos 1.',
+                        'max' => 'Los créditos no deben superar 30.',
+                    ]),
+            ])
+            ->columns(3);
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->recordTitleAttribute('nombre')
+            ->columns([
+                TextColumn::make('nombre')
+                    ->label('Curso')
+                    ->searchable()
+                    ->sortable()
+                    ->wrap(),
+                TextColumn::make('ciclo')
+                    ->label('Ciclo')
+                    ->formatStateUsing(fn (int $state): string => Ciclo::from($state)->romano())
+                    ->sortable(),
+                TextColumn::make('creditos')
+                    ->label('Créditos')
+                    ->numeric()
+                    ->sortable(),
+            ])
+            ->filters([
+                SelectFilter::make('ciclo')
+                    ->label('Ciclo')
+                    ->options(Ciclo::opciones()),
+            ])
+            ->defaultSort('ciclo')
+            ->headerActions([
+                CreateAction::make(),
+            ])
+            ->recordActions([
+                EditAction::make(),
+            ]);
+    }
+}
