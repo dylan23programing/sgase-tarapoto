@@ -21,4 +21,19 @@ class CursoProgramadoPolicy
     {
         return $user->esSecretarioAcademico();
     }
+
+    public function configurarEvaluacion(User $user, CursoProgramado $cursoProgramado): bool
+    {
+        if (! $user->esDocente()) {
+            return false;
+        }
+
+        $docente = $user->docente;
+
+        if ($docente === null) {
+            return false;
+        }
+
+        return $cursoProgramado->docente_id === $docente->getKey();
+    }
 }
