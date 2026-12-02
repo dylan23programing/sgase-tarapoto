@@ -13,7 +13,9 @@ class ListProgramaEstudios extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()
+                ->icon('heroicon-o-plus')
+                ->label('Nuevo programa'),
         ];
     }
 }

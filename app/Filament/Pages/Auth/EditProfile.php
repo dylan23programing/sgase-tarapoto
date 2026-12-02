@@ -27,10 +27,6 @@ class EditProfile extends BaseEditProfile
             ->components([
                 Section::make('Datos de la cuenta')
                     ->schema([
-                        TextInput::make('dni')
-                            ->label('DNI')
-                            ->disabled()
-                            ->dehydrated(false),
                         TextInput::make('username')
                             ->label('Nombre de usuario')
                             ->disabled()

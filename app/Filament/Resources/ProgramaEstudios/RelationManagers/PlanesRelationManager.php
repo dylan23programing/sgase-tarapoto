@@ -45,10 +45,16 @@ class PlanesRelationManager extends RelationManager
                     ->trueLabel('Vigentes')
                     ->falseLabel('No vigentes'),
             ])
+            ->striped()
+            ->paginated([10, 25])
+            ->defaultPaginationPageOption(10)
             ->defaultSort('nombre')
+            ->emptyStateIcon('heroicon-o-document-text')
+            ->emptyStateHeading('No hay planes curriculares')
+            ->emptyStateDescription('Cree el primer plan para este programa.')
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                ViewAction::make()->icon('heroicon-o-eye')->tooltip('Ver plan'),
+                EditAction::make()->icon('heroicon-o-pencil-square')->tooltip('Editar plan'),
                 MarcarPlanVigenteAction::make(),
             ]);
     }

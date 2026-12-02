@@ -14,6 +14,9 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class DocenteResource extends Resource
@@ -47,6 +50,19 @@ class DocenteResource extends Resource
     public static function table(Table $table): Table
     {
         return DocentesTable::configure($table);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->with('user')
+            ->withCount('cursosProgramados')
+            ->withCount(['cursosProgramados as cursos_periodo_activo_count' => fn ($query): Builder => $query->whereHas('seccion.periodo', fn ($periodo): Builder => $periodo->where('activo', true))]);
+    }
+
+    public static function getRecordTitle(?Model $record): Htmlable|string|null
+    {
+        return $record->user?->nombreCompleto();
     }
 
     public static function getPages(): array

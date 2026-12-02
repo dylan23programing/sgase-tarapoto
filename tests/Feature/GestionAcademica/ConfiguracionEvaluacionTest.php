@@ -1,7 +1,9 @@
 <?php
 
 use App\Filament\Pages\MisCursos;
+use App\Models\CalificacionCriterio;
 use App\Models\Docente;
+use App\Models\PadronSeccion;
 use App\Models\PeriodoAcademico;
 use App\Models\ProgramaEstudio;
 use App\Models\User;
@@ -104,6 +106,13 @@ it('bloquea la edición tras registrar la primera calificación', function (): v
         'criterios' => [2],
     ], $usuario);
 
+    $competencia = $curso->competencias()->firstOrFail();
+    $criterio = $competencia->criterios()->firstOrFail();
+    CalificacionCriterio::factory()->create([
+        'padron_seccion_id' => PadronSeccion::factory()->create(['seccion_id' => $curso->seccion_id])->getKey(),
+        'criterio_evaluacion_id' => $criterio->getKey(),
+        'nivel' => 'D',
+    ]);
     $curso->forceFill(['primera_calificacion_at' => now()])->save();
 
     expect(fn () => app(ConfigurarEvaluacionService::class)->configurar($curso, [

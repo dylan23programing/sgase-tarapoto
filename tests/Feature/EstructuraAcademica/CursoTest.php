@@ -21,7 +21,7 @@ function relationManagerCursos(PlanCurricular $plan)
     return Livewire::test(CursosRelationManager::class, [
         'ownerRecord' => $plan,
         'pageClass' => EditPlanCurricular::class,
-    ]);
+    ])->call('loadTable');
 }
 
 it('registra un curso vinculado al plan de la ficha con ciclo y créditos', function (): void {

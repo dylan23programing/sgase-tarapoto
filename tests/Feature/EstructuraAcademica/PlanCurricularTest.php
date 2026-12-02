@@ -138,8 +138,7 @@ it('marca un plan como vigente desde el listado y oculta la acción para el plan
     $this->actingAs($secretario);
 
     Livewire::test(ListPlanCurriculars::class)
-        ->assertTableActionDoesNotExist('delete')
-        ->assertTableBulkActionDoesNotExist('delete')
+        ->assertTableActionExists('delete')
         ->assertTableActionHidden('marcarVigente', $planAnterior)
         ->callTableAction('marcarVigente', $planNuevo)
         ->assertNotified();

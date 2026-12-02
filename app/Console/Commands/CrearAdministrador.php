@@ -10,7 +10,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Validation\ValidationException;
 
-#[Signature('usuarios:crear-administrador {--username=} {--dni=} {--apellido-paterno=} {--apellido-materno=} {--nombres=}')]
+#[Signature('usuarios:crear-administrador {--username=} {--apellido-paterno=} {--apellido-materno=} {--nombres=}')]
 #[Description('Crea la cuenta inicial de un Administrador del Sistema')]
 class CrearAdministrador extends Command
 {
@@ -18,7 +18,6 @@ class CrearAdministrador extends Command
     {
         $datos = [
             'username' => $this->option('username') ?: $this->ask('Nombre de usuario'),
-            'dni' => $this->option('dni') ?: $this->ask('DNI de ocho dígitos'),
             'apellido_paterno' => $this->option('apellido-paterno') ?: $this->ask('Apellido paterno'),
             'apellido_materno' => $this->option('apellido-materno') ?: $this->ask('Apellido materno'),
             'nombres' => $this->option('nombres') ?: $this->ask('Nombres'),
@@ -37,7 +36,6 @@ class CrearAdministrador extends Command
 
         $auditoria->registrar('crear_administrador', [
             'username' => $usuario->username,
-            'dni' => $usuario->dni,
             'created_by_id' => null,
             'updated_by_id' => null,
         ]);

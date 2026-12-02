@@ -16,6 +16,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class PlanCurricularResource extends Resource
@@ -49,6 +50,11 @@ class PlanCurricularResource extends Resource
     public static function table(Table $table): Table
     {
         return PlanCurricularsTable::configure($table);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withCount('cursos');
     }
 
     public static function getRelations(): array

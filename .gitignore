@@ -1,8 +1,11 @@
 *.log
+*.bak
+*.orig
+*.backup
 .DS_Store
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
 .phpactor.json
 .phpunit.result.cache
 /.codex
@@ -13,6 +16,9 @@
 /.vscode
 /.zed
 /auth.json
+/.mcp.json
+/opencode.json
+/database/data/cursos_reales.csv
 /node_modules
 /public/build
 /public/css/filament

@@ -15,6 +15,9 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class EstudianteResource extends Resource
@@ -48,6 +51,16 @@ class EstudianteResource extends Resource
     public static function table(Table $table): Table
     {
         return EstudiantesTable::configure($table);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->withCount('padrones');
+    }
+
+    public static function getRecordTitle(?Model $record): Htmlable|string|null
+    {
+        return $record?->nombreCompleto();
     }
 
     public static function getPages(): array

@@ -17,7 +17,6 @@ use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable([
-    'dni',
     'apellido_paterno',
     'apellido_materno',
     'nombres',

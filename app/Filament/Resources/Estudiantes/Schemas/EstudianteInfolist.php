@@ -15,7 +15,15 @@ class EstudianteInfolist
                 Section::make('Ficha del estudiante')
                     ->schema([
                         TextEntry::make('dni')
-                            ->label('DNI / N.° de matrícula'),
+                            ->label('DNI / N.° de matrícula')
+                            ->icon('heroicon-o-identification')
+                            ->badge()
+                            ->color('primary'),
+                        TextEntry::make('padrones_count')
+                            ->label('Secciones vinculadas')
+                            ->badge()
+                            ->color('primary')
+                            ->state(fn ($record): int => (int) ($record->padrones_count ?? $record->padrones()->count())),
                         TextEntry::make('apellido_paterno')
                             ->label('Apellido paterno'),
                         TextEntry::make('apellido_materno')

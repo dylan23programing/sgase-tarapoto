@@ -25,10 +25,13 @@ class DocenteForm
                                 titleAttribute: 'nombres',
                                 modifyQueryUsing: fn (Builder $query): Builder => $query
                                     ->role(Rol::Docente->value)
+                                    ->where('is_active', true)
                                     ->whereDoesntHave('docente'),
                             )
-                            ->getOptionLabelFromRecordUsing(fn (User $record): string => $record->nombreCompleto().' · DNI '.$record->dni)
-                            ->searchable(['nombres', 'apellido_paterno', 'apellido_materno', 'dni'])
+                            ->getOptionLabelFromRecordUsing(fn (User $record): string => $record->nombreCompleto())
+                            ->searchable(['nombres', 'apellido_paterno', 'apellido_materno'])
+                            ->noSearchResultsMessage('No hay cuentas disponibles.')
+                            ->searchPrompt('Buscar por apellido o nombre...')
                             ->required()
                             ->native(false)
                             ->validationMessages([

@@ -41,7 +41,10 @@ class PeriodoAcademicoForm
                             ->label('Fecha de inicio')
                             ->required()
                             ->displayFormat('d/m/Y')
-                            ->native(false),
+                            ->native(false)
+                            ->validationMessages([
+                                'required' => 'La fecha de inicio es obligatoria.',
+                            ]),
                         DatePicker::make('fecha_fin')
                             ->label('Fecha de fin')
                             ->required()

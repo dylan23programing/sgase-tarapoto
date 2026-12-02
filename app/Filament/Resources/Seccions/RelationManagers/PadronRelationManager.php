@@ -6,13 +6,16 @@ use App\Models\Estudiante;
 use App\Models\PadronSeccion;
 use App\Models\Seccion;
 use App\Services\Secciones\AgregarEstudianteService;
+use App\Services\Secciones\EliminarEstudiantePadronService;
 use App\Services\Secciones\TrasladarEstudianteService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
@@ -36,21 +39,27 @@ class PadronRelationManager extends RelationManager
                 ->orderByRaw('unaccent(lower(estudiantes.apellido_materno))')
                 ->orderByRaw('unaccent(lower(estudiantes.nombres))')
                 ->orderBy('estudiantes.dni'))
+            ->persistSortInSession()
+            ->persistFiltersInSession()
+            ->striped()
+            ->paginated([10, 25, 50])
+            ->defaultPaginationPageOption(25)
             ->columns([
                 TextColumn::make('estudiante.dni')
                     ->label('DNI')
+                    ->badge()
+                    ->color('primary')
                     ->searchable(query: fn (Builder $query, string $search): Builder => $this->buscar($query, 'estudiantes.dni', $search)),
-                TextColumn::make('estudiante.apellido_paterno')
-                    ->label('Apellido paterno')
-                    ->searchable(query: fn (Builder $query, string $search): Builder => $this->buscar($query, 'estudiantes.apellido_paterno', $search))
-                    ->wrap(),
-                TextColumn::make('estudiante.apellido_materno')
-                    ->label('Apellido materno')
-                    ->searchable(query: fn (Builder $query, string $search): Builder => $this->buscar($query, 'estudiantes.apellido_materno', $search))
-                    ->wrap(),
-                TextColumn::make('estudiante.nombres')
-                    ->label('Nombres')
-                    ->searchable(query: fn (Builder $query, string $search): Builder => $this->buscar($query, 'estudiantes.nombres', $search))
+                TextColumn::make('estudiante.nombre_completo')
+                    ->label('Estudiante')
+                    ->weight(FontWeight::Medium)
+                    ->getStateUsing(fn (PadronSeccion $record): string => $record->estudiante?->nombreCompleto() ?? '')
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query
+                        ->where(function (Builder $q) use ($search): void {
+                            foreach (['estudiantes.dni', 'estudiantes.apellido_paterno', 'estudiantes.apellido_materno', 'estudiantes.nombres'] as $column) {
+                                $q->orWhereRaw('unaccent(lower('.$column.')) like unaccent(lower(?))', ['%'.addcslashes($search, '%_\\').'%']);
+                            }
+                        }))
                     ->wrap(),
                 TextColumn::make('fecha_primera_calificacion')
                     ->label('Primera calificación')
@@ -99,7 +108,48 @@ class PadronRelationManager extends RelationManager
                         }
                     }),
             ])
+            ->filters([
+                TernaryFilter::make('fecha_primera_calificacion')
+                    ->label('Calificaciones')
+                    ->placeholder('Todos')
+                    ->trueLabel('Con calificaciones')
+                    ->falseLabel('Sin calificaciones')
+                    ->queries(
+                        true: fn (Builder $query): Builder => $query->whereNotNull('fecha_primera_calificacion'),
+                        false: fn (Builder $query): Builder => $query->whereNull('fecha_primera_calificacion'),
+                        blank: fn (Builder $query): Builder => $query,
+                    ),
+            ])
+            ->emptyStateIcon('heroicon-o-users')
+            ->emptyStateHeading('No hay estudiantes en el padrón')
+            ->emptyStateDescription('Agregue estudiantes al padrón de esta sección.')
             ->recordActions([
+                Action::make('eliminarDelPadron')
+                    ->label('Eliminar del padrón')
+                    ->icon(Heroicon::OutlinedTrash)
+                    ->color('danger')
+                    ->authorize(fn (PadronSeccion $record): bool => auth()->user()?->can('delete', $record) ?? false)
+                    ->visible(fn (PadronSeccion $record): bool => $record->fecha_primera_calificacion === null)
+                    ->requiresConfirmation()
+                    ->modalHeading('Eliminar del padrón')
+                    ->modalDescription('El estudiante se retirará del padrón de esta sección. Esta acción no elimina al estudiante del sistema.')
+                    ->modalSubmitActionLabel('Eliminar')
+                    ->action(function (PadronSeccion $record): void {
+                        try {
+                            app(EliminarEstudiantePadronService::class)->eliminar($record);
+
+                            Notification::make()
+                                ->success()
+                                ->title('Estudiante eliminado del padrón')
+                                ->send();
+                        } catch (ValidationException $exception) {
+                            Notification::make()
+                                ->danger()
+                                ->title('No se pudo eliminar del padrón')
+                                ->body(collect($exception->errors())->flatten()->first())
+                                ->send();
+                        }
+                    }),
                 Action::make('trasladar')
                     ->label('Trasladar')
                     ->icon(Heroicon::OutlinedArrowRightCircle)

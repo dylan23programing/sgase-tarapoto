@@ -7,6 +7,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class UnicoSinDistinguirMayusculas implements ValidationRule
 {
@@ -23,9 +24,15 @@ class UnicoSinDistinguirMayusculas implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
+        if (! preg_match('/^[a-zA-Z0-9_]+$/', $this->table) || ! preg_match('/^[a-zA-Z0-9_]+$/', $this->column)) {
+            throw new InvalidArgumentException('Tabla o columna no válida para la regla de unicidad.');
+        }
+
+        $value = Str::squish((string) $value);
+
         $query = DB::table($this->table)
             ->useWritePdo()
-            ->whereRaw("lower({$this->column}) = ?", [Str::lower(trim((string) $value))]);
+            ->whereRaw('lower('.$this->column.') = ?', [Str::lower($value)]);
 
         foreach ($this->conditions as $conditionColumn => $conditionValue) {
             $query->where($conditionColumn, $conditionValue);

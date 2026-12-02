@@ -10,6 +10,13 @@ class ViewSeccion extends ViewRecord
 {
     protected static string $resource = SeccionResource::class;
 
+    public function getTitle(): string
+    {
+        $record = $this->getRecord();
+
+        return $record?->codigo() ?? 'Sección';
+    }
+
     protected function getHeaderActions(): array
     {
         return [

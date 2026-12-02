@@ -24,6 +24,6 @@ class PadronSeccionPolicy
 
     public function delete(User $user, PadronSeccion $padronSeccion): bool
     {
-        return false;
+        return $user->esSecretarioAcademico();
     }
 }

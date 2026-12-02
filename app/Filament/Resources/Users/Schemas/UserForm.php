@@ -20,16 +20,6 @@ class UserForm
             ->components([
                 Section::make('Datos personales')
                     ->schema([
-                        TextInput::make('dni')
-                            ->label('DNI')
-                            ->required()
-                            ->minLength(8)
-                            ->maxLength(8)
-                            ->regex('/^\d{8}$/')
-                            ->unique(ignoreRecord: true)
-                            ->validationMessages([
-                                'regex' => 'El DNI debe tener exactamente 8 dígitos.',
-                            ]),
                         TextInput::make('apellido_paterno')
                             ->label('Apellido paterno')
                             ->required()

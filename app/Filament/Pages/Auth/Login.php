@@ -3,18 +3,24 @@
 namespace App\Filament\Pages\Auth;
 
 use App\Services\Auth\LoginThrottle;
+use Filament\Actions\Action;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class Login extends BaseLogin
 {
     protected static bool $isDiscovered = false;
+
+    protected Width|string|null $maxContentWidth = Width::Medium;
 
     public function form(Schema $schema): Schema
     {
@@ -24,6 +30,21 @@ class Login extends BaseLogin
                 $this->getPasswordFormComponent(),
                 $this->getRememberFormComponent(),
             ]);
+    }
+
+    public function getTitle(): string
+    {
+        return 'Iniciar sesión';
+    }
+
+    public function getHeading(): string
+    {
+        return 'Iniciar sesión';
+    }
+
+    public function getSubheading(): string
+    {
+        return 'Sistema de Gestión Académica y Seguimiento Estudiantil — EESPP Tarapoto';
     }
 
     public function authenticate(): ?LoginResponse
@@ -76,6 +97,31 @@ class Login extends BaseLogin
             ->maxLength(30)
             ->autocomplete('username')
             ->autofocus();
+    }
+
+    protected function getPasswordFormComponent(): Component
+    {
+        return TextInput::make('password')
+            ->label('Contraseña')
+            ->password()
+            ->revealable()
+            ->required()
+            ->autocomplete('current-password')
+            ->helperText('Para restablecer tu contraseña, comunícate con el Administrador del Sistema.');
+    }
+
+    protected function getRememberFormComponent(): Component
+    {
+        return Checkbox::make('remember')
+            ->label('Recordarme');
+    }
+
+    protected function getAuthenticateFormAction(): Action
+    {
+        return Action::make('authenticate')
+            ->label(new HtmlString('<span wire:loading.remove>Iniciar sesión</span><span wire:loading>Ingresando…</span>'))
+            ->submit('authenticate')
+            ->extraAttributes(['wire:loading.attr' => 'disabled'], merge: true);
     }
 
     /**

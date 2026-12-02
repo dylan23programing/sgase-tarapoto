@@ -3,29 +3,50 @@
 namespace App\Filament\Resources\PeriodoAcademicos\Tables;
 
 use App\Filament\Actions\ActivarPeriodoAction;
+use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class PeriodoAcademicosTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->deferLoading()
+            ->persistSortInSession()
+            ->persistFiltersInSession()
+            ->striped()
+            ->paginated([10, 25, 50])
+            ->defaultPaginationPageOption(25)
             ->columns([
                 TextColumn::make('identificador')
                     ->label('Periodo')
-                    ->searchable()
-                    ->sortable(),
+                    ->icon('heroicon-o-calendar-days')
+                    ->weight(FontWeight::Medium)
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where('identificador', 'ilike', "%{$search}%"))
+                    ->sortable()
+                    ->wrap(),
                 TextColumn::make('fecha_inicio')
                     ->label('Inicio')
+                    ->icon('heroicon-o-play')
                     ->date('d/m/Y')
                     ->sortable(),
                 TextColumn::make('fecha_fin')
                     ->label('Fin')
+                    ->icon('heroicon-o-stop')
                     ->date('d/m/Y')
+                    ->sortable(),
+                TextColumn::make('secciones_count')
+                    ->label('Secciones')
+                    ->counts('secciones')
+                    ->badge()
+                    ->color('primary')
+                    ->alignCenter()
                     ->sortable(),
                 TextColumn::make('activo')
                     ->label('Estado')
@@ -51,9 +72,15 @@ class PeriodoAcademicosTable
                     ->falseLabel('Inactivos'),
             ])
             ->defaultSort('fecha_inicio', 'desc')
+            ->emptyStateIcon('heroicon-o-calendar-days')
+            ->emptyStateHeading('No hay periodos académicos registrados')
+            ->emptyStateDescription('Cree un periodo para comenzar.')
+            ->emptyStateActions([
+                CreateAction::make()->icon('heroicon-o-plus')->label('Nuevo periodo'),
+            ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                ViewAction::make()->icon('heroicon-o-eye')->tooltip('Ver periodo'),
+                EditAction::make()->icon('heroicon-o-pencil-square')->tooltip('Editar periodo'),
                 ActivarPeriodoAction::make(),
             ]);
     }

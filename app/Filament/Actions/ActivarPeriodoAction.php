@@ -20,7 +20,17 @@ class ActivarPeriodoAction
             ->color('success')
             ->requiresConfirmation()
             ->modalHeading('Activar periodo académico')
-            ->modalDescription('El periodo activo anterior dejará de estarlo, pero se mantendrá disponible para consulta.')
+            ->modalDescription(function (PeriodoAcademico $record): string {
+                $activo = PeriodoAcademico::query()->where('activo', true)->first();
+
+                $base = 'El periodo activo anterior dejará de estarlo, pero se mantendrá disponible para consulta.';
+
+                if ($activo && $activo->getKey() !== $record->getKey()) {
+                    return "Se desactivará el periodo {$activo->identificador}. ".$base;
+                }
+
+                return $base;
+            })
             ->visible(fn (PeriodoAcademico $record): bool => ! $record->activo
                 && (auth()->user()?->can('activar', $record) ?? false))
             ->action(function (PeriodoAcademico $record): void {

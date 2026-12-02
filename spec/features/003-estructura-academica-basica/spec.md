@@ -16,7 +16,7 @@ La programación de cursos y la generación de reportes requieren identificar a 
 
 1. **Acceso reservado a Secretaría Académica** — Solo el Secretario Académico puede consultar, crear y editar programas, planes, cursos y periodos, así como marcar un plan como vigente o activar un periodo. El Administrador del Sistema y el Docente reciben una denegación, incluso al abrir una URL directa o ejecutar una acción de Livewire.
 
-2. **Programas y planes** — El nombre del programa es obligatorio, tiene como máximo 150 caracteres y es único sin distinguir mayúsculas de minúsculas. Cada plan pertenece a un programa. El nombre del plan es obligatorio, tiene como máximo 150 caracteres y es único dentro de su programa sin distinguir mayúsculas de minúsculas. Los planes nuevos se crean sin vigencia.
+2. **Programas y planes** — El nombre del programa es obligatorio, tiene como máximo 150 caracteres y es único sin distinguir mayúsculas de minúsculas. Cada plan pertenece a un programa. El nombre del plan es obligatorio, tiene como máximo 150 caracteres y es único dentro de su programa sin distinguir mayúsculas de minúsculas. Los planes nuevos se crean sin vigencia. El Secretario Académico puede cambiar el programa de estudio de un plan curricular únicamente mientras ese plan no tenga cursos ni secciones asociadas; en caso contrario el sistema rechaza el cambio, conserva la asociación original e indica el motivo.
 
 3. **Vigencia de planes** — Cada programa puede tener como máximo un plan vigente a la vez. El plan vigente es el aplicable a los nuevos ingresos. Al marcar otro plan como vigente, el anterior deja de estarlo, pero permanece disponible para consulta con todos sus cursos, ciclos y créditos. Los demás programas no se ven afectados. Volver a marcar el mismo plan no produce cambios.
 
@@ -37,6 +37,7 @@ La programación de cursos y la generación de reportes requieren identificar a 
 - [x] Solo el Secretario Académico puede marcar un plan como vigente o activar un periodo. Las solicitudes de otros roles se rechazan, incluidas las acciones de Livewire.
 - [x] El sistema valida que el nombre del programa sea obligatorio y único sin distinguir mayúsculas de minúsculas.
 - [x] Cada plan curricular pertenece a un programa. El nombre del plan es obligatorio y único dentro de su programa sin distinguir mayúsculas de minúsculas.
+- [x] El programa de un plan curricular solo se puede cambiar mientras el plan no tenga cursos ni secciones. Si los tiene, el sistema rechaza el cambio, conserva la asociación original e indica el motivo.
 - [x] Desde un programa se pueden consultar todos sus planes y se identifica el plan vigente aplicable a los nuevos ingresos.
 - [x] Al registrar un curso en un plan curricular, el sistema exige nombre, ciclo y créditos. El ciclo debe estar entre I y X y los créditos deben ser un entero entre 1 y 30. Ambos datos se muestran al consultar los cursos del plan.
 - [x] El curso creado desde la ficha de un plan queda vinculado a ese plan y no se puede mover a otro plan desde la edición.

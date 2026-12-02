@@ -26,6 +26,6 @@ class Estudiante extends Model
 
     public function nombreCompleto(): string
     {
-        return trim("{$this->apellido_paterno} {$this->apellido_materno}, {$this->nombres}");
+        return trim(($this->apellido_paterno ?? '').' '.($this->apellido_materno ?? '').', '.($this->nombres ?? ''));
     }
 }

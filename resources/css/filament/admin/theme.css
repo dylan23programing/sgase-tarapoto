@@ -2,3 +2,48 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+
+.fi-topbar {
+    min-height: 3.5rem;
+}
+
+.fi-topbar .fi-topbar-end {
+    gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+    .fi-topbar .fi-topbar-start > div.flex {
+        gap: 0.25rem;
+    }
+}
+
+.fi-simple-page .fi-simple-main {
+    @apply my-8 px-6 py-8 shadow-sm sm:my-16 sm:rounded-2xl sm:px-8;
+}
+
+@media (max-width: 360px) {
+    .fi-simple-page .fi-simple-main {
+        @apply mx-3 px-5 py-6;
+    }
+}
+
+.fi-topbar {
+    @apply border-b border-gray-200/80 dark:border-gray-800;
+}
+
+.fi-topbar .fi-topbar-start,
+.fi-topbar .fi-topbar-end {
+    @apply items-center gap-2;
+}
+
+.fi-sidebar {
+    @apply border-e border-gray-200/80 dark:border-gray-800;
+}
+
+.fi-sidebar .fi-sidebar-item-active {
+    @apply bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-primary-300;
+}
+
+.fi-sidebar .fi-sidebar-item:hover {
+    @apply bg-gray-100 dark:bg-gray-800;
+}

@@ -51,7 +51,6 @@ it('crea una cuenta con contraseña temporal, rol único y autoría', function (
 
     Livewire::test(CreateUser::class)
         ->fillForm([
-            'dni' => '01234567',
             'apellido_paterno' => 'Pérez',
             'apellido_materno' => 'Gómez',
             'nombres' => 'Juan',
@@ -66,8 +65,7 @@ it('crea una cuenta con contraseña temporal, rol único y autoría', function (
 
     $creado = User::query()->where('username', 'juan.perez')->firstOrFail();
 
-    expect($creado->dni)->toBe('01234567')
-        ->and($creado->is_active)->toBeTrue()
+    expect($creado->is_active)->toBeTrue()
         ->and($creado->must_change_password)->toBeTrue()
         ->and($creado->created_by_id)->toBe($administrador->id)
         ->and($creado->updated_by_id)->toBe($administrador->id)
@@ -83,7 +81,6 @@ it('rechaza un username que solo difiere en mayúsculas', function (): void {
 
     Livewire::test(CreateUser::class)
         ->fillForm([
-            'dni' => '87654321',
             'apellido_paterno' => 'Pérez',
             'apellido_materno' => 'Gómez',
             'nombres' => 'Juan',
@@ -94,27 +91,7 @@ it('rechaza un username que solo difiere en mayúsculas', function (): void {
         ->call('create')
         ->assertHasFormErrors(['username']);
 
-    expect(User::query()->where('dni', '87654321')->exists())->toBeFalse();
-});
-
-it('rechaza un DNI repetido', function (): void {
-    $administrador = User::factory()->administrador()->create();
-    User::factory()->docente()->create(['dni' => '12345678']);
-
-    $this->actingAs($administrador);
-
-    Livewire::test(CreateUser::class)
-        ->fillForm([
-            'dni' => '12345678',
-            'apellido_paterno' => 'Pérez',
-            'apellido_materno' => 'Gómez',
-            'nombres' => 'Juan',
-            'username' => 'otro.usuario',
-            'role' => Rol::Docente->value,
-            'is_active' => true,
-        ])
-        ->call('create')
-        ->assertHasFormErrors(['dni']);
+    expect(User::query()->where('username', 'juan.perez')->count())->toBe(1);
 });
 
 it('edita una cuenta y registra quién realizó el cambio', function (): void {
@@ -218,19 +195,16 @@ it('aplica la política de restablecimiento solo entre administradores', functio
 it('busca cuentas por apellidos y filtra por estado', function (): void {
     $administrador = User::factory()->administrador()->create();
     $juan = User::factory()->docente()->create([
-        'dni' => '11111111',
         'apellido_paterno' => 'Pérez',
         'nombres' => 'Juan',
         'username' => 'jperez',
     ]);
     $maria = User::factory()->secretarioAcademico()->create([
-        'dni' => '22222222',
         'apellido_paterno' => 'Gómez',
         'nombres' => 'María',
         'username' => 'mgomez',
     ]);
     $inactivo = User::factory()->docente()->inactivo()->create([
-        'dni' => '33333333',
         'apellido_paterno' => 'Torres',
         'nombres' => 'Carlos',
         'username' => 'ctorres',

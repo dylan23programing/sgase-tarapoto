@@ -64,13 +64,13 @@ class Seccion extends Model
 
     public function codigo(): string
     {
-        return implode(' · ', [
-            $this->periodo->identificador,
-            $this->plan->programa->nombre,
-            $this->plan->nombre,
+        return implode(' · ', array_filter([
+            $this->periodo?->identificador,
+            $this->plan?->programa?->nombre,
+            $this->plan?->nombre,
             $this->cicloEnRomano(),
-            $this->denominacion->value,
-        ]);
+            $this->denominacion?->value,
+        ]));
     }
 
     public function cicloEnRomano(): string

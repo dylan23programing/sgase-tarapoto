@@ -36,4 +36,38 @@ class CursoProgramadoPolicy
 
         return $cursoProgramado->docente_id === $docente->getKey();
     }
+
+    public function verCalificaciones(User $user, CursoProgramado $cursoProgramado): bool
+    {
+        return $this->configurarEvaluacion($user, $cursoProgramado);
+    }
+
+    public function registrarCalificaciones(User $user, CursoProgramado $cursoProgramado): bool
+    {
+        if (! $this->configurarEvaluacion($user, $cursoProgramado)) {
+            return false;
+        }
+
+        return ! $cursoProgramado->estaCerrado();
+    }
+
+    public function cerrarCurso(User $user, CursoProgramado $cursoProgramado): bool
+    {
+        return $user->esSecretarioAcademico();
+    }
+
+    public function solicitarReapertura(User $user, CursoProgramado $cursoProgramado): bool
+    {
+        return $user->esSecretarioAcademico();
+    }
+
+    public function aprobarReapertura(User $user, CursoProgramado $cursoProgramado): bool
+    {
+        return $user->esAdministrador();
+    }
+
+    public function verResultados(User $user, CursoProgramado $cursoProgramado): bool
+    {
+        return $user->esSecretarioAcademico() || $user->esAdministrador();
+    }
 }

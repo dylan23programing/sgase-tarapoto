@@ -9,6 +9,7 @@ use Illuminate\Validation\ValidationException;
 
 class PeriodoAcademicoService
 {
+    /** Clave de bloqueo advisory para serializar activaciones de periodo. */
     private const CLAVE_BLOQUEO = 2026003;
 
     public function activar(PeriodoAcademico $periodo): void

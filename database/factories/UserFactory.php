@@ -27,7 +27,6 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'dni' => fake()->unique()->numerify('########'),
             'apellido_paterno' => fake()->lastName(),
             'apellido_materno' => fake()->lastName(),
             'nombres' => fake()->firstName(),

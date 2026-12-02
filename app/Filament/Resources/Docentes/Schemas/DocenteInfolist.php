@@ -14,24 +14,30 @@ class DocenteInfolist
             ->components([
                 Section::make('Datos del docente')
                     ->schema([
-                        TextEntry::make('user.dni')
-                            ->label('DNI'),
-                        TextEntry::make('user.apellido_paterno')
-                            ->label('Apellido paterno'),
-                        TextEntry::make('user.apellido_materno')
-                            ->label('Apellido materno'),
-                        TextEntry::make('user.nombres')
-                            ->label('Nombres'),
+                        TextEntry::make('nombre_completo')
+                            ->label('Docente')
+                            ->icon('heroicon-o-user')
+                            ->state(fn ($record): string => $record->user?->nombreCompleto() ?? ''),
                         TextEntry::make('user.is_active')
-                            ->label('Cuenta activa')
+                            ->label('Cuenta')
                             ->badge()
                             ->formatStateUsing(fn (bool $state): string => $state ? 'Activa' : 'Inactiva')
                             ->color(fn (bool $state): string => $state ? 'success' : 'gray'),
+                        TextEntry::make('cursos_periodo_activo_count')
+                            ->label('Cursos en periodo activo')
+                            ->badge()
+                            ->color('primary')
+                            ->state(fn ($record): int => (int) ($record->cursos_periodo_activo_count ?? 0)),
                         TextEntry::make('cursos_programados_count')
-                            ->label('Cursos asignados')
-                            ->state(fn ($record): int => $record->cursosProgramados()->count()),
+                            ->label('Cursos (total)')
+                            ->badge()
+                            ->color('gray')
+                            ->state(fn ($record): int => (int) ($record->cursos_programados_count ?? $record->cursosProgramados()->count())),
                         TextEntry::make('created_at')
                             ->label('Fecha de alta')
+                            ->dateTime('d/m/Y H:i'),
+                        TextEntry::make('updated_at')
+                            ->label('Última modificación')
                             ->dateTime('d/m/Y H:i'),
                     ])
                     ->columns(2),

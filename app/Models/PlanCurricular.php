@@ -8,14 +8,24 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
-#[Fillable(['programa_estudio_id', 'nombre', 'vigente'])]
+#[Fillable(['programa_estudio_id', 'nombre'])]
 class PlanCurricular extends Model
 {
     /** @use HasFactory<PlanCurricularFactory> */
     use HasFactory;
 
     protected $table = 'planes_curriculares';
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $plan): void {
+            if (is_string($plan->nombre)) {
+                $plan->nombre = Str::squish($plan->nombre);
+            }
+        });
+    }
 
     /**
      * @return array<string, string>

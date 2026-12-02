@@ -6,7 +6,6 @@ use App\Filament\Resources\ProgramaEstudios\Pages\CreateProgramaEstudio;
 use App\Filament\Resources\ProgramaEstudios\Pages\EditProgramaEstudio;
 use App\Filament\Resources\ProgramaEstudios\Pages\ListProgramaEstudios;
 use App\Filament\Resources\ProgramaEstudios\Pages\ViewProgramaEstudio;
-use App\Filament\Resources\ProgramaEstudios\RelationManagers\PlanesRelationManager;
 use App\Filament\Resources\ProgramaEstudios\Schemas\ProgramaEstudioForm;
 use App\Filament\Resources\ProgramaEstudios\Schemas\ProgramaEstudioInfolist;
 use App\Filament\Resources\ProgramaEstudios\Tables\ProgramaEstudiosTable;
@@ -53,9 +52,7 @@ class ProgramaEstudioResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            PlanesRelationManager::class,
-        ];
+        return [];
     }
 
     public static function getPages(): array

@@ -35,6 +35,6 @@ class Docente extends Model
 
     public function nombreCompleto(): string
     {
-        return $this->user->nombreCompleto();
+        return $this->user?->nombreCompleto() ?? '';
     }
 }

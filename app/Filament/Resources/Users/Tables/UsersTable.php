@@ -6,14 +6,17 @@ use App\Filament\Actions\RestablecerPasswordAction;
 use App\Models\User;
 use App\Services\Usuarios\UsuarioService;
 use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 
 class UsersTable
@@ -21,23 +24,32 @@ class UsersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->persistSortInSession()
+            ->persistFiltersInSession()
+            ->striped()
+            ->paginated([10, 25, 50])
+            ->defaultPaginationPageOption(25)
             ->columns([
-                TextColumn::make('dni')
-                    ->label('DNI')
-                    ->searchable()
-                    ->sortable(),
                 TextColumn::make('apellidos_y_nombres')
                     ->label('Apellidos y nombres')
+                    ->icon('heroicon-o-user')
+                    ->weight(FontWeight::Medium)
                     ->getStateUsing(fn (User $record): string => "{$record->apellido_paterno} {$record->apellido_materno}, {$record->nombres}")
                     ->searchable(['apellido_paterno', 'apellido_materno', 'nombres'])
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query
+                        ->orderBy('apellido_paterno', $direction)
+                        ->orderBy('apellido_materno', $direction)
+                        ->orderBy('nombres', $direction))
                     ->wrap(),
                 TextColumn::make('username')
                     ->label('Usuario')
+                    ->icon('heroicon-o-at-symbol')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('roles.name')
                     ->label('Rol')
                     ->badge()
+                    ->color('primary')
                     ->getStateUsing(fn (User $record): ?string => $record->getRoleNames()->first()),
                 TextColumn::make('is_active')
                     ->label('Estado')
@@ -58,16 +70,25 @@ class UsersTable
             ->filters([
                 SelectFilter::make('roles')
                     ->label('Rol')
-                    ->relationship('roles', 'name'),
+                    ->relationship('roles', 'name')
+                    ->searchable()
+                    ->preload(),
                 TernaryFilter::make('is_active')
                     ->label('Estado')
                     ->placeholder('Todos')
                     ->trueLabel('Activos')
                     ->falseLabel('Inactivos'),
             ])
+            ->defaultSort('apellido_paterno')
+            ->emptyStateIcon('heroicon-o-users')
+            ->emptyStateHeading('No hay usuarios registrados')
+            ->emptyStateDescription('Cree una cuenta para comenzar.')
+            ->emptyStateActions([
+                CreateAction::make()->icon('heroicon-o-plus')->label('Nuevo usuario'),
+            ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                ViewAction::make()->icon('heroicon-o-eye')->tooltip('Ver usuario'),
+                EditAction::make()->icon('heroicon-o-pencil-square')->tooltip('Editar usuario'),
                 RestablecerPasswordAction::make(),
                 Action::make('cambiarEstado')
                     ->label(fn (User $record): string => $record->is_active ? 'Desactivar' : 'Activar')
@@ -76,7 +97,8 @@ class UsersTable
                         : Heroicon::OutlinedCheckCircle)
                     ->color(fn (User $record): string => $record->is_active ? 'danger' : 'success')
                     ->requiresConfirmation()
-                    ->visible(fn (User $record): bool => auth()->user()?->can('update', $record) ?? false)
+                    ->visible(fn (User $record): bool => (auth()->user()?->can('update', $record) ?? false)
+                        && ! $record->is(auth()->user()))
                     ->action(function (User $record): void {
                         try {
                             app(UsuarioService::class)->actualizar(

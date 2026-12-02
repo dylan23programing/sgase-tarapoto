@@ -29,7 +29,9 @@ class PlanCurricularPolicy
 
     public function delete(User $user, PlanCurricular $planCurricular): bool
     {
-        return false;
+        return $user->esSecretarioAcademico()
+            && ! $planCurricular->cursos()->exists()
+            && ! $planCurricular->secciones()->exists();
     }
 
     public function deleteAny(User $user): bool

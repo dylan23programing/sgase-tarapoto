@@ -15,7 +15,8 @@ class PeriodoAcademicoInfolist
                 Section::make('Datos del periodo académico')
                     ->schema([
                         TextEntry::make('identificador')
-                            ->label('Identificador'),
+                            ->label('Identificador')
+                            ->icon('heroicon-o-calendar-days'),
                         TextEntry::make('activo')
                             ->label('Estado')
                             ->badge()
@@ -23,9 +24,11 @@ class PeriodoAcademicoInfolist
                             ->color(fn (bool $state): string => $state ? 'success' : 'gray'),
                         TextEntry::make('fecha_inicio')
                             ->label('Fecha de inicio')
+                            ->icon('heroicon-o-play')
                             ->date('d/m/Y'),
                         TextEntry::make('fecha_fin')
                             ->label('Fecha de fin')
+                            ->icon('heroicon-o-stop')
                             ->date('d/m/Y'),
                         TextEntry::make('created_at')
                             ->label('Fecha de alta')

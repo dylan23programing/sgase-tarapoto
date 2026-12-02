@@ -12,9 +12,11 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class CursosRelationManager extends RelationManager
@@ -72,6 +74,20 @@ class CursosRelationManager extends RelationManager
                     ->integer()
                     ->minValue(1)
                     ->maxValue(30)
+                    ->rule(function (TextInput $component): Closure {
+                        return function (string $attribute, mixed $value, Closure $fail) use ($component): void {
+                            $curso = $component->getRecord();
+
+                            if (
+                                $curso instanceof Curso
+                                && $curso->exists
+                                && (int) $curso->creditos !== (int) $value
+                                && $curso->cursosProgramados()->exists()
+                            ) {
+                                $fail('No se pueden cambiar los créditos de un curso que ya está programado en una sección.');
+                            }
+                        };
+                    })
                     ->validationMessages([
                         'required' => 'Los créditos son obligatorios.',
                         'integer' => 'Los créditos deben ser un número entero.',
@@ -85,33 +101,55 @@ class CursosRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query
+                ->orderBy('ciclo')
+                ->orderByRaw('unaccent(lower(nombre))'))
             ->recordTitleAttribute('nombre')
+            ->deferLoading()
+            ->persistSortInSession()
+            ->persistFiltersInSession()
+            ->striped()
+            ->paginated([10, 25, 50])
+            ->defaultPaginationPageOption(25)
             ->columns([
                 TextColumn::make('nombre')
                     ->label('Curso')
-                    ->searchable()
+                    ->icon('heroicon-o-book-open')
+                    ->weight(FontWeight::Medium)
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where('nombre', 'ilike', "%{$search}%"))
                     ->sortable()
                     ->wrap(),
                 TextColumn::make('ciclo')
                     ->label('Ciclo')
+                    ->icon('heroicon-o-arrow-trending-up')
                     ->formatStateUsing(fn (int $state): string => Ciclo::from($state)->romano())
+                    ->searchable()
                     ->sortable(),
                 TextColumn::make('creditos')
                     ->label('Créditos')
+                    ->icon('heroicon-o-star')
                     ->numeric()
+                    ->badge()
+                    ->color('primary')
+                    ->alignCenter()
                     ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('ciclo')
                     ->label('Ciclo')
-                    ->options(Ciclo::opciones()),
+                    ->options(Ciclo::opciones())
+                    ->searchable()
+                    ->placeholder('Todos'),
             ])
             ->defaultSort('ciclo')
+            ->emptyStateIcon('heroicon-o-book-open')
+            ->emptyStateHeading('No hay cursos registrados')
+            ->emptyStateDescription('Cree el primer curso para este plan.')
             ->headerActions([
-                CreateAction::make(),
+                CreateAction::make()->icon('heroicon-o-plus')->label('Nuevo curso'),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->icon('heroicon-o-pencil-square')->tooltip('Editar curso'),
             ]);
     }
 }

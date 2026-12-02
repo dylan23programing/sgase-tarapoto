@@ -165,7 +165,6 @@ class UsuarioService
     private function normalizarDatos(array $datos): array
     {
         $datos = Arr::only($datos, [
-            'dni',
             'apellido_paterno',
             'apellido_materno',
             'nombres',
@@ -187,12 +186,6 @@ class UsuarioService
     private function validar(array $datos, ?User $ignorar = null, bool $creando = false): void
     {
         $reglas = [
-            'dni' => [
-                'required',
-                'string',
-                'digits:8',
-                Rule::unique('users', 'dni')->ignore($ignorar?->getKey()),
-            ],
             'apellido_paterno' => ['required', 'string', 'max:100'],
             'apellido_materno' => ['required', 'string', 'max:100'],
             'nombres' => ['required', 'string', 'max:100'],
@@ -222,10 +215,6 @@ class UsuarioService
         }
 
         Validator::make($datos, $reglas, [
-            'dni.required' => 'El DNI es obligatorio.',
-            'dni.string' => 'El DNI debe ser texto.',
-            'dni.digits' => 'El DNI debe tener exactamente 8 dígitos.',
-            'dni.unique' => 'El DNI ya está registrado.',
             'apellido_paterno.required' => 'El apellido paterno es obligatorio.',
             'apellido_materno.required' => 'El apellido materno es obligatorio.',
             'nombres.required' => 'Los nombres son obligatorios.',

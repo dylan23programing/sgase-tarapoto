@@ -23,7 +23,7 @@ La implementación sigue [spec.md](spec.md) y [tech-stack.md](../../constitution
 
 3. **Validación y restricciones** — Validar en los formularios de Filament y reforzar en la base de datos:
    - Programa: nombre obligatorio, máximo 150 caracteres y único sin distinguir mayúsculas.
-   - Plan: nombre obligatorio, máximo 150 caracteres y único dentro del programa sin distinguir mayúsculas.
+   - Plan: nombre obligatorio, máximo 150 caracteres y único dentro del programa sin distinguir mayúsculas. El programa solo puede cambiarse mientras el plan no tenga cursos ni secciones; el formulario rechaza el cambio y conserva la asociación original.
    - Curso: nombre obligatorio, máximo 150 caracteres, único dentro del plan sin distinguir mayúsculas; ciclo entero entre 1 y 10; créditos enteros entre 1 y 30.
    - Periodo: identificador obligatorio con expresión regular `^\d{4}-(I|II)$`, normalizado a mayúsculas y único; fechas de inicio y fin obligatorias; `fecha_fin` con `after_or_equal` respecto de `fecha_inicio`.
    - Recortar espacios en nombres e identificadores antes de validar y guardar.
@@ -46,6 +46,7 @@ La implementación sigue [spec.md](spec.md) y [tech-stack.md](../../constitution
 8. **Pruebas** — Cubrir en `tests/Feature/`:
    - Acceso y permisos por rol para consultar, crear, editar, marcar vigencia y activar, incluidas URLs directas y acciones de Livewire.
    - Alta y edición de programas, planes, cursos y periodos; relaciones; unicidad de nombres sin distinguir mayúsculas; formato y unicidad del identificador de periodo; validación de fechas.
+   - Cambio de programa de un plan: se permite sin cursos ni secciones; se rechaza con cursos o con secciones y se conserva la asociación original.
    - Un solo plan vigente por programa; otros programas no se afectan; el plan anterior y sus cursos, ciclos y créditos se conservan; la operación es idempotente.
    - Un solo periodo activo; se puede preparar un periodo futuro mientras el actual sigue activo; el periodo anterior se conserva; la operación es idempotente.
    - Restricciones de PostgreSQL: dos planes vigentes en el mismo programa y dos periodos activos son rechazados; dos planes vigentes en programas distintos son admitidos.

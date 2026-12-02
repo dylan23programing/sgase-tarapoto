@@ -2,6 +2,7 @@
 
 namespace App\Services\Academico;
 
+use App\Models\CalificacionCriterio;
 use App\Models\Competencia;
 use App\Models\CriterioEvaluacion;
 use App\Models\CursoProgramado;
@@ -40,7 +41,7 @@ class ConfigurarEvaluacionService
 
             Gate::forUser($usuario)->authorize('configurarEvaluacion', $curso);
 
-            if ($curso->tienePrimeraCalificacion()) {
+            if ($curso->tieneCalificacionesVigentes()) {
                 throw ValidationException::withMessages([
                     'configuracion' => 'La configuración ya no puede modificarse porque existe una calificación registrada.',
                 ]);
@@ -75,9 +76,42 @@ class ConfigurarEvaluacionService
                     }
                 }
 
+                $criteriosARetirar = $competencia->criterios()
+                    ->where('posicion', '>', $cantidadCriterios)
+                    ->pluck('id');
+
+                if ($criteriosARetirar->isNotEmpty()
+                    && CalificacionCriterio::query()->whereIn('criterio_evaluacion_id', $criteriosARetirar)->whereNotNull('nivel')->exists()) {
+                    throw ValidationException::withMessages([
+                        'configuracion' => 'No se puede retirar un criterio con calificaciones registradas.',
+                    ]);
+                }
+
+                if ($criteriosARetirar->isNotEmpty()) {
+                    CalificacionCriterio::query()->whereIn('criterio_evaluacion_id', $criteriosARetirar)->whereNull('nivel')->delete();
+                }
+
                 $competencia->criterios()
                     ->where('posicion', '>', $cantidadCriterios)
                     ->delete();
+            }
+
+            $competenciasARetirar = $curso->competencias()
+                ->where('posicion', '>', $cantidadCompetencias)
+                ->with('criterios')
+                ->get();
+
+            $criteriosDeCompetenciasRetiradas = $competenciasARetirar->pluck('criterios.*.id')->flatten();
+
+            if ($criteriosDeCompetenciasRetiradas->isNotEmpty()
+                && CalificacionCriterio::query()->whereIn('criterio_evaluacion_id', $criteriosDeCompetenciasRetiradas)->whereNotNull('nivel')->exists()) {
+                throw ValidationException::withMessages([
+                    'configuracion' => 'No se puede retirar una competencia con calificaciones registradas.',
+                ]);
+            }
+
+            if ($criteriosDeCompetenciasRetiradas->isNotEmpty()) {
+                CalificacionCriterio::query()->whereIn('criterio_evaluacion_id', $criteriosDeCompetenciasRetiradas)->whereNull('nivel')->delete();
             }
 
             $curso->competencias()

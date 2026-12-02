@@ -16,6 +16,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class SeccionResource extends Resource
@@ -49,6 +50,13 @@ class SeccionResource extends Resource
     public static function table(Table $table): Table
     {
         return SeccionsTable::configure($table);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->with(['periodo', 'plan.programa'])
+            ->withCount(['padron', 'cursosProgramados', 'cursosProgramados as cursos_sin_docente_count' => fn (Builder $query): Builder => $query->whereNull('docente_id')]);
     }
 
     public static function getRelations(): array

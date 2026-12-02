@@ -6,6 +6,7 @@ use App\Filament\Resources\PlanCurriculars\Pages\EditPlanCurricular;
 use App\Filament\Resources\PlanCurriculars\RelationManagers\CursosRelationManager;
 use App\Models\Docente;
 use App\Models\PeriodoAcademico;
+use App\Models\PlanCurricular;
 use App\Models\ProgramaEstudio;
 use App\Models\User;
 use App\Services\Secciones\CrearSeccionService;
@@ -40,16 +41,36 @@ it('impide cambiar el programa de un plan que ya tiene secciones', function (): 
     Livewire::test(EditPlanCurricular::class, ['record' => $plan->getKey()])
         ->fillForm(['programa_estudio_id' => $otroPrograma->getKey()])
         ->call('save')
-        ->assertHasFormErrors(['programa_estudio_id']);
+        ->assertHasFormErrors([
+            'programa_estudio_id' => 'No se puede cambiar el programa de un plan que ya tiene cursos o secciones.',
+        ]);
 
     expect($plan->refresh()->programa_estudio_id)->toBe($programa->getKey());
 });
 
-it('permite cambiar el programa de un plan sin secciones', function (): void {
+it('impide cambiar el programa de un plan que ya tiene cursos', function (): void {
     $secretario = User::factory()->secretarioAcademico()->create();
     $programa = ProgramaEstudio::factory()->create();
     $otroPrograma = ProgramaEstudio::factory()->create();
     $plan = crearPlanConCursos($programa);
+
+    $this->actingAs($secretario);
+
+    Livewire::test(EditPlanCurricular::class, ['record' => $plan->getKey()])
+        ->fillForm(['programa_estudio_id' => $otroPrograma->getKey()])
+        ->call('save')
+        ->assertHasFormErrors([
+            'programa_estudio_id' => 'No se puede cambiar el programa de un plan que ya tiene cursos o secciones.',
+        ]);
+
+    expect($plan->refresh()->programa_estudio_id)->toBe($programa->getKey());
+});
+
+it('permite cambiar el programa de un plan sin cursos ni secciones', function (): void {
+    $secretario = User::factory()->secretarioAcademico()->create();
+    $programa = ProgramaEstudio::factory()->create();
+    $otroPrograma = ProgramaEstudio::factory()->create();
+    $plan = PlanCurricular::factory()->for($programa, 'programa')->create();
 
     $this->actingAs($secretario);
 

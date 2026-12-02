@@ -15,7 +15,6 @@ it('crea el administrador inicial desde la terminal con autoría nula', function
 
     $codigo = Artisan::call('usuarios:crear-administrador', [
         '--username' => 'admin.inicial',
-        '--dni' => '12345678',
         '--apellido-paterno' => 'Pérez',
         '--apellido-materno' => 'Gómez',
         '--nombres' => 'Ana',
@@ -25,8 +24,7 @@ it('crea el administrador inicial desde la terminal con autoría nula', function
 
     $administrador = User::query()->where('username', 'admin.inicial')->firstOrFail();
 
-    expect($administrador->dni)->toBe('12345678')
-        ->and($administrador->is_active)->toBeTrue()
+    expect($administrador->is_active)->toBeTrue()
         ->and($administrador->must_change_password)->toBeTrue()
         ->and($administrador->created_by_id)->toBeNull()
         ->and($administrador->updated_by_id)->toBeNull()
@@ -54,7 +52,6 @@ it('crea el administrador inicial desde la terminal con autoría nula', function
 it('muestra una contraseña temporal de al menos doce caracteres al crear el administrador', function (): void {
     $codigo = Artisan::call('usuarios:crear-administrador', [
         '--username' => 'admin.temporal',
-        '--dni' => '23456789',
         '--apellido-paterno' => 'Pérez',
         '--apellido-materno' => 'Gómez',
         '--nombres' => 'Ana',
@@ -77,7 +74,6 @@ it('falla al crear un administrador con datos inválidos', function (): void {
 
     $this->artisan('usuarios:crear-administrador', [
         '--username' => 'JPERez',
-        '--dni' => '1234',
         '--apellido-paterno' => 'Pérez',
         '--apellido-materno' => 'Gómez',
         '--nombres' => 'Ana',

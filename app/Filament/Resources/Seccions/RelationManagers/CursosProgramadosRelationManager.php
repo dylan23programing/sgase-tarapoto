@@ -12,6 +12,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
@@ -47,34 +48,74 @@ class CursosProgramadosRelationManager extends RelationManager
                     ->label('Docente responsable')
                     ->state(fn (CursoProgramado $record): ?string => $record->docente?->nombreCompleto())
                     ->placeholder('Docente por asignar')
+                    ->tooltip(fn (?string $state): ?string => $state)
                     ->color(fn (?string $state): string => $state === null ? 'warning' : 'gray')
                     ->wrap(),
                 TextColumn::make('fecha_cierre')
                     ->label('Estado')
                     ->badge()
                     ->formatStateUsing(fn ($state): string => $state === null ? 'Abierto' : 'Cerrado')
-                    ->color(fn ($state): string => $state === null ? 'success' : 'gray'),
+                    ->color(fn ($state): string => $state === null ? 'success' : 'gray')
+                    ->description(fn ($record): ?string => $record->fecha_cierre !== null
+                        ? 'Cerrado el '.$record->fecha_cierre->format('d/m/Y')
+                        : null),
             ])
+            ->persistSortInSession()
+            ->persistFiltersInSession()
+            ->striped()
+            ->paginated([10, 25, 50])
+            ->defaultPaginationPageOption(25)
+            ->filters([
+                TernaryFilter::make('docente_id')
+                    ->label('Docente')
+                    ->placeholder('Todos')
+                    ->trueLabel('Con docente')
+                    ->falseLabel('Sin docente')
+                    ->queries(
+                        true: fn (Builder $query): Builder => $query->whereNotNull('docente_id'),
+                        false: fn (Builder $query): Builder => $query->whereNull('docente_id'),
+                        blank: fn (Builder $query): Builder => $query,
+                    ),
+                TernaryFilter::make('fecha_cierre')
+                    ->label('Estado')
+                    ->placeholder('Todos')
+                    ->trueLabel('Cerrados')
+                    ->falseLabel('Abiertos')
+                    ->queries(
+                        true: fn (Builder $query): Builder => $query->whereNotNull('fecha_cierre'),
+                        false: fn (Builder $query): Builder => $query->whereNull('fecha_cierre'),
+                        blank: fn (Builder $query): Builder => $query,
+                    ),
+            ])
+            ->emptyStateIcon('heroicon-o-book-open')
+            ->emptyStateHeading('No hay cursos programados')
+            ->emptyStateDescription('Los cursos se generan automáticamente al crear la sección.')
             ->recordActions([
                 Action::make('asignarDocente')
-                    ->label('Asignar docente')
+                    ->label('Asignar o quitar docente')
                     ->icon(Heroicon::OutlinedUserCircle)
                     ->color('primary')
                     ->authorize(fn (CursoProgramado $record): bool => auth()->user()?->can('asignarDocente', $record) ?? false)
                     ->visible(fn (CursoProgramado $record): bool => ! $record->estaCerrado())
-                    ->modalHeading('Asignar docente responsable')
-                    ->modalDescription('El docente podrá registrar y editar las calificaciones de este curso mientras permanezca abierto.')
+                    ->modalHeading('Asignar o quitar docente responsable')
+                    ->modalDescription(function (CursoProgramado $record): string {
+                        $base = 'El docente podrá registrar y editar las calificaciones de este curso mientras permanezca abierto.';
+
+                        if ($record->primera_calificacion_at !== null) {
+                            return $base.' Este curso ya tiene calificaciones registradas; el nuevo docente heredará el avance existente.';
+                        }
+
+                        return $base;
+                    })
                     ->modalSubmitActionLabel('Guardar')
                     ->schema([
                         Select::make('docente_id')
                             ->label('Docente')
                             ->options(fn (): array => $this->docentesActivos())
-                            ->getOptionLabelUsing(fn ($value): ?string => Docente::query()->with('user')->find($value)?->nombreCompleto())
+                            ->getOptionLabelUsing(fn ($value): ?string => $value ? Docente::query()->with('user')->find($value)?->nombreCompleto() : 'Sin docente')
                             ->searchable()
-                            ->required()
-                            ->validationMessages([
-                                'required' => 'El docente es obligatorio.',
-                            ]),
+                            ->placeholder('Sin docente')
+                            ->nullable(),
                     ])
                     ->action(function (CursoProgramado $record, array $data): void {
                         Gate::authorize('asignarDocente', $record);
@@ -84,9 +125,11 @@ class CursosProgramadosRelationManager extends RelationManager
                                 'docente_id' => $data['docente_id'],
                             ]);
 
+                            $titulo = ($data['docente_id'] ?? null) ? 'Docente asignado' : 'Docente retirado';
+
                             Notification::make()
                                 ->success()
-                                ->title('Docente asignado')
+                                ->title($titulo)
                                 ->send();
                         } catch (ValidationException $exception) {
                             Notification::make()
