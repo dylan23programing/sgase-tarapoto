@@ -1,4 +1,4 @@
-# SGAC · Sistema de Gestión Académica — EESPP Tarapoto
+# SGAC · Sistema de Gestión Académica y Calificaciones — EESPP Tarapoto
 
 Sistema web de calificaciones para la **Escuela de Educación Superior Pedagógica Pública Tarapoto (EESPP Tarapoto)** que reemplaza el registro auxiliar en Excel de los docentes y genera el acta consolidada y la boleta de notas en Excel a partir de las calificaciones cerradas.
 
