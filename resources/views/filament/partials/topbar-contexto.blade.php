@@ -6,6 +6,6 @@
     @if ($periodoTopbar)
         <span class="font-medium">{{ $periodoTopbar->identificador }}</span>
     @else
-        <span class="font-medium">SGASE Tarapoto</span>
+        <span class="font-medium">SGAC</span>
     @endif
 </div>

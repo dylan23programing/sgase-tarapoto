@@ -30,7 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->brandName('SGASE Tarapoto')
+            ->brandName('SGAC')
             ->brandLogo(asset('images/logo-eesppt-tarapoto.png'))
             ->brandLogoHeight('3rem')
             ->favicon(asset('images/logo-eesppt-tarapoto.png'))

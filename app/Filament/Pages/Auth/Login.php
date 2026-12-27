@@ -44,7 +44,7 @@ class Login extends BaseLogin
 
     public function getSubheading(): string
     {
-        return 'Sistema de Gestión Académica y Seguimiento Estudiantil — EESPP Tarapoto';
+        return 'Sistema de Gestión Académica y Calificaciones — EESPP Tarapoto';
     }
 
     public function authenticate(): ?LoginResponse
