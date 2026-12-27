@@ -11,10 +11,11 @@ El objetivo del sistema de la **EESPP Tarapoto** es registrar y calcular las cal
 5. **[005 · Competencias y criterios de evaluación](../features/005-competencias-y-criterios-de-evaluacion/)** — Permitió al docente responsable configurar de una a tres competencias y de uno a tres criterios por competencia en cada curso asignado, bloqueando la edición tras la primera calificación.
 6. **[006 · Registro y cálculo de calificaciones](../features/006-registro-y-calculo-de-calificaciones/)** — Permitió al docente responsable registrar y corregir calificaciones por criterio, calcular resultados por competencia y curso, y consultar la matriz en modo de solo lectura.
 7. **[007 · Cierre y consulta de resultados](../features/007-cierre-y-consulta-de-resultados/)** — Permitió a Secretaría revisar y cerrar cursos, solicitar reaperturas, aprobarlas o rechazarlas, y consultar el resumen semestral.
+8. **[010 · Asistente de ayuda RAG](../features/010-asistente-de-ayuda/)** — Incorporó un asistente de ayuda para Secretario Académico y Docente con recuperación local en PHP sobre artículos curados por rol, generación opcional con Gemini gratuito y respaldo local sin costo.
 
 ## Siguiente 🔜
 
-8. **[008 · Exportaciones institucionales en Excel](../features/008-exportaciones-institucionales-en-excel/)** — Generar el acta consolidada por programa, periodo, ciclo y sección, y la boleta por estudiante y periodo, usando las plantillas institucionales y las calificaciones cerradas.
+9. **[008 · Exportaciones institucionales en Excel](../features/008-exportaciones-institucionales-en-excel/)** — Generar el acta consolidada por programa, periodo, ciclo y sección, y la boleta por estudiante y periodo, usando las plantillas institucionales y las calificaciones cerradas.
 
 ## Backlog / ideas 💡
 
